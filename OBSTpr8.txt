@@ -1,0 +1,135 @@
+#include <iostream> 
+using namespace std; 
+ 
+#define SIZE 10 
+ 
+class OBST { 
+    int p[SIZE];       // Probabilities with which we search for an element 
+    int q[SIZE];       // Probabilities that an element is not found 
+    int a[SIZE];       // Keys (elements) from which OBST is to be built 
+    int w[SIZE][SIZE]; // Weight matrix 
+    int c[SIZE][SIZE]; // Cost matrix 
+    int r[SIZE][SIZE]; // Root matrix 
+    int n;             // Number of nodes 
+ 
+public: 
+    // Accept input from user 
+    void get_data() { 
+        cout << "\nOptimal Binary Search Tree \n"; 
+        cout << "\nEnter the number of keys: "; 
+        cin >> n; 
+ 
+        cout << "\nEnter the keys:\n"; 
+        for (int i = 1; i <= n; i++) { 
+            cout << "a[" << i << "]: "; 
+            cin >> a[i]; 
+        } 
+ 
+        cout << "\nEnter the probabilities p[i] for each key being searched:\n"; 
+        for (int i = 1; i <= n; i++) { 
+            cout << "p[" << i << "]: "; 
+            cin >> p[i]; 
+        } 
+ 
+        cout << "\nEnter the probabilities q[i] for unsuccessful search between keys:\n"; 
+        for (int i = 0; i <= n; i++) { 
+            cout << "q[" << i << "]: "; 
+            cin >> q[i]; 
+        } 
+    } 
+ 
+    // Helper function to get minimum cost root 
+    int Min_Value(int i, int j) { 
+        int minCost = 32000; 
+        int k = 0; 
+ 
+        for (int m = r[i][j - 1]; m <= r[i + 1][j]; m++) { 
+            int cost = c[i][m - 1] + c[m][j]; 
+            if (cost < minCost) { 
+                minCost = cost; 
+                k = m; 
+            } 
+        } 
+        return k; 
+    } 
+ 
+    // Builds OBST using dynamic programming 
+    void build_OBST() { 
+        for (int i = 0; i < n; i++) { 
+            w[i][i] = q[i]; 
+            c[i][i] = 0; 
+            r[i][i] = 0; 
+ 
+            w[i][i + 1] = q[i] + q[i + 1] + p[i + 1]; 
+            c[i][i + 1] = w[i][i + 1]; 
+            r[i][i + 1] = i + 1; 
+        } 
+ 
+        w[n][n] = q[n]; 
+        c[n][n] = 0; 
+        r[n][n] = 0; 
+ 
+        for (int m = 2; m <= n; m++) { // m = chain length 
+            for (int i = 0; i <= n - m; i++) { 
+                int j = i + m; 
+                w[i][j] = w[i][j - 1] + p[j] + q[j]; 
+                int k = Min_Value(i, j); 
+                c[i][j] = w[i][j] + c[i][k - 1] + c[k][j]; 
+                r[i][j] = k; 
+            } 
+        } 
+    } 
+ 
+    // Builds and displays the structure of the OBST 
+    void build_tree() { 
+        int i, j, k; 
+        int queue[2 * SIZE], front = -1, rear = -1; 
+ 
+        cout << "\nThe Optimal Binary Search Tree (OBST):"; 
+        cout << "\nRoot of OBST: " << r[0][n]; 
+        cout << "\nMinimum Cost of OBST: " << c[0][n] << "\n"; 
+ 
+        cout << "\n-----------------------------------------"; 
+        cout << "\nNODE\tLEFT CHILD\tRIGHT CHILD"; 
+        cout << "\n-----------------------------------------"; 
+ 
+        queue[++rear] = 0; 
+        queue[++rear] = n; 
+ 
+        while (front != rear) { 
+            i = queue[++front]; 
+            j = queue[++front]; 
+            k = r[i][j]; 
+ 
+            cout << "\n " << a[k]; 
+ 
+            // Left child 
+            if (r[i][k - 1] != 0) { 
+                cout << "\t" << a[r[i][k - 1]]; 
+                queue[++rear] = i; 
+                queue[++rear] = k - 1; 
+            } else { 
+                cout << "\t-"; 
+            } 
+ 
+            // Right child 
+            if (r[k][j] != 0) { 
+                cout << "\t\t" << a[r[k][j]]; 
+                queue[++rear] = k; 
+                queue[++rear] = j; 
+            } else { 
+                cout << "\t\t-"; 
+            } 
+        } 
+        cout << "\n-----------------------------------------\n"; 
+    } 
+}; 
+ 
+// Main function 
+int main() { 
+    OBST obj; 
+    obj.get_data(); 
+    obj.build_OBST(); 
+    obj.build_tree(); 
+    return 0; 
+} 

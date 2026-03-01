@@ -1,0 +1,171 @@
+#include<iostream> 
+using namespace std; 
+ 
+class Node { 
+public: 
+    int val; 
+    Node *left; 
+    Node *right; 
+ 
+    Node(int val): val(val), left(NULL), right(NULL) {} 
+}; 
+ 
+class BST { 
+private: 
+    Node *root; 
+ 
+public: 
+    BST(): root(NULL) {} 
+ 
+    void insertNode(int val) { 
+        Node *newNode = new Node(val); 
+        if(root == NULL) { 
+            root = newNode; 
+            return; 
+        } 
+        Node *temp = root; 
+        while(temp) { 
+            if(temp->val > val) { 
+                if(temp->left == NULL) { 
+                    temp->left = newNode; 
+                    return; 
+                } 
+                temp = temp->left; 
+            } else { 
+                if(temp->right == NULL) { 
+                    temp->right = newNode; 
+                    return;          
+                } 
+                temp = temp->right; 
+            } 
+        } 
+    } 
+ 
+    int longestPath(Node *node) { 
+        if(node == NULL) return 0; 
+        int left = longestPath(node->left); 
+        int right = longestPath(node->right); 
+        return max(left, right) + 1; 
+    } 
+ 
+    void min_dataVal(Node *node) { 
+        if(node == NULL) { 
+            cout << "Tree is empty! Try to insert a node." << endl; 
+            return; 
+        } 
+        Node *temp = node; 
+        while(temp->left != NULL) { 
+            temp = temp->left; 
+        } 
+        cout << "Minimum value in the tree is " << temp->val << endl; 
+    } 
+ 
+    void swap1(Node *node) { 
+        if(node == NULL) return; 
+        Node *p = node->left; 
+        node->left = node->right; 
+        node->right = p; 
+        swap1(node->left); 
+        swap1(node->right); 
+    } 
+ 
+    void swap2(Node *temp) { 
+        if(temp == NULL) return; 
+        swap2(temp->left); 
+        swap2(temp->right); 
+        Node *p = temp->left; 
+        temp->left = temp->right; 
+        temp->right = p; 
+    } 
+ 
+    void search(int key) { 
+        Node *temp = root; 
+        int lvl = 0; 
+        while(temp != NULL) { 
+            if(temp->val == key) { 
+                cout << "Element found at level " << lvl << endl; 
+                return; 
+            } else if(temp->val < key) { 
+                temp = temp->right; 
+                lvl++; 
+            } else { 
+                temp = temp->left; 
+                lvl++;  
+            } 
+        } 
+        cout << "Node not found!" << endl; 
+    } 
+ 
+    void inOrder(Node *temp) { 
+        if(temp != NULL) { 
+            inOrder(temp->left); 
+            cout << temp->val << " "; 
+            inOrder(temp->right); 
+        } 
+    } 
+ 
+    Node* getRoot() { 
+        return root; 
+    } 
+}; 
+ 
+int main() { 
+    BST b; 
+    int ch, val; 
+ 
+    while(true) { 
+        cout << "---------------MENU---------------" << endl;
+        cout << "1) Insert a Node" << endl;
+        cout << "2) Search a Node" << endl;
+        cout << "3) Display the BST structure" << endl;
+        cout << "4) Find Minimum Value" << endl;
+        cout << "5) Swap the subtrees" << endl;
+        cout << "6) Find Longest Path" << endl;
+        cout << "7) EXIT" << endl;
+        cout << "Enter your choice: "; 
+        cin >> ch; 
+ 
+        switch(ch) { 
+            case 1: 
+                cout << "Enter the value of the node to be inserted: "; 
+                cin >> val; 
+                b.insertNode(val); 
+                break; 
+ 
+            case 2: 
+                cout << "Enter the value of the node to be searched: "; 
+                cin >> val; 
+                b.search(val); 
+                break; 
+ 
+            case 3: 
+                cout << "Displaying BST structure using In-Order Traversal..." << endl; 
+                b.inOrder(b.getRoot()); 
+                cout << endl; 
+                break; 
+ 
+            case 4: 
+                b.min_dataVal(b.getRoot()); 
+                break; 
+ 
+            case 5: 
+                cout << "Swapping the subtrees..." << endl; 
+                b.swap1(b.getRoot()); 
+                b.inOrder(b.getRoot()); 
+                b.swap2(b.getRoot()); 
+                cout << endl; 
+                break; 
+ 
+            case 6: 
+                cout << "Longest path length: " << b.longestPath(b.getRoot()) << endl; 
+                break; 
+ 
+            case 7: 
+                return 0; 
+ 
+            default: 
+                cout << "Invalid choice. Please choose a valid option." << endl; 
+                break; 
+        } 
+    } 
+}

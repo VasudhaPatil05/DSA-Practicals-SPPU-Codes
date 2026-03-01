@@ -1,0 +1,164 @@
+#include<iostream> 
+#include<string> 
+using namespace std; 
+ 
+struct Node { 
+    string key; 
+    string mng; 
+    Node* left; 
+    Node* right; 
+ 
+    Node(string key, string mng) {
+        this->key = key;
+        this->mng = mng;
+        this->left = NULL;
+        this->right = NULL;
+    }
+}; 
+ 
+Node* insert(Node* root, string key, string mean) { 
+    if(root == NULL) { 
+        return new Node(key, mean); 
+    } 
+    if(key < root->key) { 
+        root->left = insert(root->left, key, mean); 
+    } 
+    else if(key > root->key) { 
+        root->right = insert(root->right, key, mean); 
+    } 
+    else { 
+        cout << "Keyword already exists!" << endl; 
+    } 
+    return root; 
+} 
+ 
+Node* search(Node* root, string key) { 
+    if(root == NULL || root->key == key) { 
+        return root; 
+    } 
+    if(key < root->key) { 
+        return search(root->left, key); 
+    } 
+    else { 
+        return search(root->right, key); 
+    } 
+} 
+ 
+Node* findMin(Node* root) { 
+    while(root && root->left != NULL) { 
+        root = root->left; 
+    } 
+    return root; 
+} 
+ 
+Node* deleteKey(Node* root, string key) { 
+    if(root == NULL) { 
+        return root; 
+    } 
+    if(key < root->key) { 
+        root->left = deleteKey(root->left, key); 
+    } 
+    else if(key > root->key) { 
+        root->right = deleteKey(root->right, key); 
+    } 
+    else { 
+        if(root->left == NULL) { 
+            Node* temp = root->right; 
+            delete root; 
+            return temp; 
+        } 
+        else if(root->right == NULL) { 
+            Node* temp = root->left; 
+            delete root; 
+            return temp; 
+        } 
+        Node* temp = findMin(root->right); 
+        root->key = temp->key; 
+        root->mng = temp->mng; 
+        root->right = deleteKey(root->right, temp->key); 
+    } 
+    return root; 
+} 
+ 
+void updateMng(Node* root, string key, string newMng) { 
+    Node* node = search(root, key); 
+    if(node) { 
+        node->mng = newMng; 
+    } 
+    else { 
+        cout << "Keyword not found" << endl; 
+    } 
+} 
+ 
+void inOrder(Node* root) { 
+    if(root == NULL) return; 
+    inOrder(root->left); 
+    cout << root->key << " : " << root->mng << endl; 
+    inOrder(root->right); 
+} 
+ 
+void reverseInOrder(Node* root) { 
+    if(root == NULL) return; 
+    reverseInOrder(root->right); 
+    cout << root->key << " : " << root->mng << endl; 
+    reverseInOrder(root->left); 
+} 
+ 
+int maxDepth(Node* root) { 
+    if(root == NULL) return 0; 
+    int lDepth = maxDepth(root->left); 
+    int rDepth = maxDepth(root->right); 
+    return 1 + (lDepth > rDepth ? lDepth : rDepth); 
+} 
+ 
+int main() { 
+    Node* root = NULL; 
+    int ch; 
+    string keyword, meaning; 
+    do { 
+        cout << "\n1. Insert\n2. Delete\n3. Update Meaning\n4. Display in Ascending\n"; 
+        cout << "5. Display in Descending\n6. Find max comparisons\n7. Exit\nEnter your choice: "; 
+        cin >> ch; 
+        switch(ch) { 
+            case 1: 
+                cout << "Enter keyword: "; 
+                cin >> keyword; 
+                cin.ignore(); 
+                cout << "Enter meaning: "; 
+                getline(cin, meaning); 
+                root = insert(root, keyword, meaning); 
+                break; 
+            case 2: 
+                cout << "Enter keyword: "; 
+                cin >> keyword; 
+                cin.ignore(); 
+                root = deleteKey(root, keyword); 
+                break; 
+            case 3: 
+                cout << "Enter keyword: "; 
+                cin >> keyword; 
+                cin.ignore(); 
+                cout << "Enter new meaning: "; 
+                getline(cin, meaning); 
+                updateMng(root, keyword, meaning); 
+                break; 
+            case 4: 
+                cout << "Printing in Ascending order..." << endl; 
+                inOrder(root); 
+                break; 
+            case 5: 
+                cout << "Printing in Descending order..." << endl; 
+                reverseInOrder(root); 
+                break; 
+            case 6: 
+                cout << "Max comparisons: " << maxDepth(root) << endl; 
+                break; 
+            case 7: 
+                cout << "Exiting!" << endl; 
+                break; 
+            default: 
+                cout << "Invalid choice. Please choose a valid option." << endl; 
+        } 
+    } while(ch != 7); 
+    return 0; 
+}
